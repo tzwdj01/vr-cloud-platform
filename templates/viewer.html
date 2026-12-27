@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D VR 全景浏览 · 私有云平台</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="viewer-root">
+    <div id="pano"></div>
+
+    <div class="viewer-topbar">
+      <div class="viewer-pill">
+        <strong id="vProjTitle">加载中...</strong>
+        <span class="sep">/</span>
+        <span id="vSceneTitle">-</span>
+      </div>
+
+      <div class="viewer-pill">
+        <div class="viewer-search">
+          <input type="text" id="searchInput" placeholder="搜索部件 / ATA..." autocomplete="off">
+          <div class="search-dropdown" id="searchDropdown"></div>
+        </div>
+        <button class="btn btn-xs btn-primary" id="vExamBtn">实训考核</button>
+        <button class="btn btn-xs" id="vLabelsBtn">隐藏标签</button>
+        <button class="btn btn-xs" id="vRadarBtn" style="display:none;">电子沙盘</button>
+        <button class="btn btn-xs" id="vAudioBtn" style="display:none;">静音</button>
+        <button class="btn btn-xs" id="vFullscreenBtn">全屏</button>
+        <a class="btn btn-xs" id="vEditorLink" href="/editor/__SLUG__" style="display:none;">3D 编辑</a>
+        <a class="btn btn-xs" id="vAdminLink" href="/admin" style="display:none;">管理台</a>
+        <button class="btn btn-xs btn-danger" id="vLogoutBtn">退出</button>
+      </div>
+    </div>
+
+    <!-- Active Exam Bar -->
+    <div class="exam-bar" id="examBar">
+      <div class="exam-bar-top">
+        <span id="examProgress">第 1 / 5 题</span>
+        <span id="examTimer">用时 00:00</span>
+        <span id="examTries">剩余尝试 3 次</span>
+      </div>
+      <div class="exam-target" id="examTarget">请在 3D 舱内点击：<em>-</em></div>
+      <div class="exam-hint" id="examHint" style="display:none;"></div>
+      <div class="exam-actions">
+        <button class="btn btn-xs btn-primary" id="examJumpSceneBtn" style="display:none;">切换到目标舱位</button>
+        <button class="btn btn-xs" id="examSkipBtn">提示并跳过</button>
+        <button class="btn btn-xs btn-primary" id="examNextBtn" style="display:none;">下一题</button>
+        <button class="btn btn-xs btn-danger" id="examQuitBtn">退出考核</button>
+      </div>
+    </div>
+
+    <div class="radar-box" id="radarBox">
+      <div class="radar-head"><span>电子沙盘</span><span id="radarClose" style="cursor:pointer;">×</span></div>
+      <img id="radarImg" src="" alt="电子沙盘">
+    </div>
+
+    <div class="info-drawer" id="infoDrawer">
+      <button class="info-drawer-close" id="drawerClose">×</button>
+      <div id="drawerAta" style="margin-bottom:6px;"></div>
+      <h3 id="drawerTitle"></h3>
+      <p id="drawerDesc"></p>
+      <img id="drawerImg" src="" alt="部件特写" style="display:none;">
+    </div>
+
+    <div class="scene-strip" id="sceneStrip"></div>
+  </div>
+
+  <!-- Exam Setup Modal -->
+  <div class="modal-backdrop" id="examSetupModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head">
+        <h3>机务实训考核设置</h3>
+        <button class="modal-close" id="examSetupClose">×</button>
+      </div>
+      <div class="field">
+        <label class="fl">考核范围</label>
+        <select id="examScope">
+          <option value="scene">仅当前场景</option>
+          <option value="project">全项目所有场景</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="fl">抽题数量</label>
+        <select id="examCount">
+          <option value="3">3 题（快速体验）</option>
+          <option value="5" selected>5 题</option>
+          <option value="10">10 题</option>
+          <option value="20">20 题</option>
+          <option value="all">全部可考部件</option>
+        </select>
+      </div>
+      <p style="font-size:12px; color:var(--muted); line-height:1.55;">
+        考核期间将强制隐藏所有部件文字标签（含悬停提示），每题最多 3 次点击机会，完成后自动核算百分制得分并存档至管理控制台。
+      </p>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="examSetupCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="examStartBtn">开始考核</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exam Result Modal -->
+  <div class="modal-backdrop" id="examResultModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>实训考核成绩单</h3>
+        <button class="modal-close" id="examResultClose">×</button>
+      </div>
+      <div id="examResultBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="examResultOk">返回浏览</button>
+        <button type="button" class="btn btn-primary" id="examRetryBtn">再测一次</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgmAudio" loop preload="none"></audio>
+  <div class="toast" id="toast"></div>
+  <script>
+    window.__USER__ = __USER_JSON__;
+    window.__PROJECT_SLUG__ = "__SLUG__";
+  </script>
+  <script src="/static/vendor/marzipano.js"></script>
+  <script src="/static/js/viewer.js"></script>
+</body>
+</html>

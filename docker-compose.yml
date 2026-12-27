@@ -1,0 +1,15 @@
+services:
+  vr-cloud:
+    build: .
+    container_name: vr-cloud-platform
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8800:8800"
+    environment:
+      VRCLOUD_HOST: "0.0.0.0"
+      VRCLOUD_PORT: "8800"
+      VRCLOUD_DATA_DIR: "/data"
+      VRCLOUD_STORAGE_DIR: "/storage"
+    volumes:
+      - ./data:/data
+      - ./storage:/storage

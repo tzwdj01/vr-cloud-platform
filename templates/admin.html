@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理控制台 · 私有 3D VR 全景云平台</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">VR</div>
+        <div>
+          <h1>私有 3D VR 全景云平台 · 管理控制台</h1>
+          <p>当前登录：<span id="userLabel"></span></p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn" id="openImportBtn">导入 720云作品</button>
+        <button class="btn btn-primary" id="newProjectBtn">+ 新建项目</button>
+        <button class="btn" id="refreshBtn">刷新</button>
+        <button class="btn btn-danger" id="logoutBtn">退出登录</button>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">全景项目数</div>
+        <div class="stat-val" id="statProjects">-</div>
+        <div class="stat-sub" id="statScenesSub">共 - 个场景</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">部件与跳转热点</div>
+        <div class="stat-val" id="statHotspots">-</div>
+        <div class="stat-sub">支持 3D 画布可视化增删拖拽</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">实训考核次数</div>
+        <div class="stat-val" id="statExams">-</div>
+        <div class="stat-sub" id="statExamAvg">平均分 -</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">本地存储占用</div>
+        <div class="stat-val" id="statStorage">-</div>
+        <div class="stat-sub" id="statFiles">- 个文件</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="projects">项目管理</button>
+      <button class="tab-btn" data-tab="exams">考核成绩</button>
+      <button class="tab-btn" data-tab="users" id="usersTabBtn">账户与权限</button>
+      <button class="tab-btn" data-tab="logs" id="logsTabBtn">审计日志</button>
+    </div>
+
+    <div class="tab-pane active" id="tab-projects">
+      <div class="proj-grid" id="projGrid"></div>
+      <div class="panel" id="recentImportsPanel" style="margin-top:20px; display:none;">
+        <div class="panel-head"><h2>最近 720云导入记录</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>时间</th><th>源链接</th><th>清晰度</th><th>状态</th><th>进度</th><th>说明</th></tr>
+            </thead>
+            <tbody id="importsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-exams">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>机务实训考核成绩单</h2>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <select id="examProjectFilter" style="width:220px;">
+              <option value="">全部项目</option>
+            </select>
+            <a class="btn btn-sm btn-primary" id="exportCsvBtn" href="/api/exams/export.csv">导出 CSV 成绩单</a>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>时间</th><th>学员</th><th>项目</th><th>范围</th><th>场景</th><th>答对/总题</th><th>错点</th><th>得分</th><th>耗时</th><th>操作</th></tr>
+            </thead>
+            <tbody id="examsBody">
+              <tr><td colspan="10" style="color:var(--muted);">暂无考核记录</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-users">
+      <div class="panel">
+        <div class="panel-head"><h2>创建账户</h2></div>
+        <form class="inline-form" id="createUserForm">
+          <div class="field"><label class="fl">用户名</label><input type="text" id="uName" required minlength="2" placeholder="如 mech01"></div>
+          <div class="field"><label class="fl">姓名</label><input type="text" id="uDisplay" placeholder="如 张工"></div>
+          <div class="field">
+            <label class="fl">角色权限</label>
+            <select id="uRole">
+              <option value="viewer">viewer（学员浏览）</option>
+              <option value="editor">editor（教员编辑）</option>
+              <option value="admin">admin（系统管理员）</option>
+            </select>
+          </div>
+          <div class="field"><label class="fl">初始密码</label><input type="password" id="uPwd" required minlength="4" placeholder="至少 4 位"></div>
+          <div class="field"><button class="btn btn-primary" type="submit" style="width:100%; height:36px;">创建账户</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>账户列表</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>用户名</th><th>姓名</th><th>角色</th><th>状态</th><th>最近登录</th><th>操作</th></tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-logs">
+      <div class="panel">
+        <div class="panel-head"><h2>操作审计日志（最近 100 条）</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>时间</th><th>操作者</th><th>动作</th><th>IP</th><th>详情</th></tr>
+            </thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create/Edit Project Modal -->
+  <div class="modal-backdrop" id="projModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="projModalTitle">新建全景项目</h3>
+        <button class="modal-close" id="projModalClose">×</button>
+      </div>
+      <form id="projForm">
+        <input type="hidden" id="projId">
+        <div class="field">
+          <label class="fl">项目名称</label>
+          <input type="text" id="projTitle" required placeholder="例如：737NG 起落架定检培训">
+        </div>
+        <div class="field" id="projSlugWrap">
+          <label class="fl">URL 标识（可选，字母/数字/短横线）</label>
+          <input type="text" id="projSlug" placeholder="例如：737ng-gear">
+        </div>
+        <div class="field">
+          <label class="fl">项目简介</label>
+          <textarea id="projDesc" placeholder="描述该项目涵盖的机型、舱位与培训目标"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="projCancelBtn">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import 720yun Modal -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>一键导入 720yun 全景作品</h3>
+        <button class="modal-close" id="importClose">×</button>
+      </div>
+      <form id="importForm">
+        <div class="field">
+          <label class="fl">720yun 作品链接或 ID</label>
+          <input type="text" id="impUrl" required placeholder="https://www.720yun.com/t/6c7jurmyey6">
+        </div>
+        <div class="field">
+          <label class="fl">自定义项目名称（可选，留空自动抓取原名称）</label>
+          <input type="text" id="impTitle" placeholder="留空自动使用原作品标题">
+        </div>
+        <div class="field">
+          <label class="fl">导入清晰度</label>
+          <select id="impQuality">
+            <option value="fast">极速模式（1536px 立方体面，几十秒完成，推荐）</option>
+            <option value="hd">超清模式（拼接 l3 约 3500px 原面再切片）</option>
+          </select>
+        </div>
+        <div class="progress-wrap" id="impProgressWrap" style="display:none;">
+          <div class="progress-bar"><div class="progress-fill" id="impProgressFill"></div></div>
+          <div class="progress-text">
+            <span id="impStageText">等待开始...</span>
+            <span id="impPercent">0%</span>
+          </div>
+          <div id="impResultActions" style="display:none; margin-top:12px; gap:8px;"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="importCancel">关闭</button>
+          <button type="submit" class="btn btn-primary" id="importSubmit">开始导入并切片</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Exam Detail Modal -->
+  <div class="modal-backdrop" id="examDetailModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <h3 id="examDetailTitle">考核明细</h3>
+        <button class="modal-close" id="examDetailClose">×</button>
+      </div>
+      <div id="examDetailBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="examDetailOk">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script>window.__USER__ = __USER_JSON__;</script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

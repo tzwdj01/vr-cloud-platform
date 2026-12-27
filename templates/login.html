@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 · 私有 3D VR 全景云平台</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <style>
+    body {
+      display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px;
+      background:
+        radial-gradient(ellipse 80% 55% at 15% 15%, rgba(14, 165, 233, 0.16), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 85% 85%, rgba(30, 64, 175, 0.24), transparent 65%),
+        linear-gradient(160deg, #050a14 0%, #091325 52%, #060d18 100%);
+    }
+    .login-card {
+      width: 100%; max-width: 420px; padding: 34px 32px 30px; border-radius: 18px;
+      background: rgba(12, 24, 42, 0.82); backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    .login-badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 4px 11px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 12px; color: #38bdf8; margin-bottom: 16px;
+    }
+    .login-badge i { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .login-card h1 { font-size: 22px; color: #f8fafc; margin-bottom: 8px; }
+    .login-sub { font-size: 13px; color: #94a3b8; line-height: 1.55; margin-bottom: 24px; }
+    .err-box {
+      display: none; margin-bottom: 14px; padding: 9px 12px; border-radius: 8px;
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fca5a5; font-size: 13px;
+    }
+    .err-box.show { display: block; }
+    .row { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 20px; font-size: 13px; color: #94a3b8; }
+    .row label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <form class="login-card" id="loginForm">
+    <div class="login-badge"><i></i><span>PRIVATE VR CLOUD</span></div>
+    <h1>私有 3D VR 全景云平台</h1>
+    <p class="login-sub">自研开源引擎 · 多项目管理 · 可视化 3D 热点编辑</p>
+    <div class="err-box" id="errBox"></div>
+    <div class="field">
+      <label class="fl" for="username">用户名</label>
+      <input type="text" id="username" placeholder="admin / instructor / trainee" autocomplete="username" required autofocus>
+    </div>
+    <div class="field">
+      <label class="fl" for="password">密码</label>
+      <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password" required>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="remember"> 保持登录 30 天</label>
+      <span>Marzipano 3D</span>
+    </div>
+    <button class="btn btn-primary" type="submit" id="submitBtn" style="width:100%; padding:11px; font-size:14px;">登录进入平台</button>
+  </form>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var rawNext = params.get('next');
+      function safeNext(v) {
+        if (!v || v.charAt(0) !== '/' || v.charAt(1) === '/' || v.indexOf('\\') !== -1) return null;
+        return v;
+      }
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var err = document.getElementById('errBox');
+        var btn = document.getElementById('submitBtn');
+        err.classList.remove('show');
+        btn.disabled = true;
+        btn.textContent = '验证中...';
+        fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value.trim(),
+            password: document.getElementById('password').value,
+            remember: document.getElementById('remember').checked
+          })
+        }).then(function (r) {
+          return r.json().then(function (d) { return { s: r.status, d: d }; });
+        }).then(function (res) {
+          if (res.s === 200 && res.d.ok) {
+            window.location.replace(safeNext(rawNext) || res.d.default_next || '/admin');
+            return;
+          }
+          err.textContent = (res.d && res.d.error) || '登录失败';
+          err.classList.add('show');
+          btn.disabled = false;
+          btn.textContent = '登录进入平台';
+        }).catch(function () {
+          err.textContent = '无法连接本地服务';
+          err.classList.add('show');
+          btn.disabled = false;
+          btn.textContent = '登录进入平台';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

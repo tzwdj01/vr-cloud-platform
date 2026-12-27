@@ -1,0 +1,8 @@
+# 将 vr.your-domain.com 改为你的真实域名并把 DNS A 记录指向云服务器 IP
+vr.your-domain.com {
+    encode gzip
+    reverse_proxy 127.0.0.1:8800
+    request_body {
+        max_size 85MB
+    }
+}

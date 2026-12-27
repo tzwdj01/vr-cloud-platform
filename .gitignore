@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+data/platform.db
+data/platform.db-wal
+data/platform.db-shm
+*.tmp.*
+.DS_Store
+Thumbs.db

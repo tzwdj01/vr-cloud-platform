@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D 可视化热点编辑器 · 私有 VR 云平台</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="editor-layout">
+    <header class="editor-header">
+      <div class="editor-header-left">
+        <a class="btn btn-sm" href="/admin">← 管理台</a>
+        <span class="editor-title" id="projTitle">加载中...</span>
+      </div>
+      <div class="editor-header-mid">
+        <button class="btn btn-sm btn-active" id="modeBrowseBtn" data-mode="browse">浏览 / 拖拽</button>
+        <button class="btn btn-sm" id="modeInfoBtn" data-mode="add-info">+ 部件标注</button>
+        <button class="btn btn-sm" id="modeSceneBtn" data-mode="add-scene">+ 场景跳转</button>
+        <button class="btn btn-sm" id="toggleLabelsBtn">隐藏标签</button>
+      </div>
+      <div class="editor-header-right">
+        <a class="btn btn-sm btn-primary" id="previewLink" href="/viewer/__SLUG__" target="_blank">预览浏览端</a>
+        <button class="btn btn-sm btn-danger" id="logoutBtn">退出</button>
+      </div>
+    </header>
+
+    <!-- Left: Scenes -->
+    <aside class="editor-side">
+      <div class="side-head">
+        <span>场景列表</span>
+        <button class="btn btn-xs btn-primary" id="openUploadBtn">+ 上传全景图</button>
+      </div>
+      <div class="side-scroll" id="sceneList"></div>
+      <div class="side-foot">
+        <button class="btn btn-sm" id="saveViewBtn" style="width:100%;">保存当前视角为初始视角</button>
+      </div>
+    </aside>
+
+    <!-- Center: Marzipano 3D Canvas -->
+    <main class="stage-wrap" id="stageWrap">
+      <div id="pano"></div>
+      <div class="stage-mode-banner" id="modeBanner"></div>
+      <div class="stage-hud" id="stageHud">Yaw: 0.0° | Pitch: 0.0° | FOV: 90° | 热点数: 0</div>
+    </main>
+
+    <!-- Right: Hotspot Inspector & List -->
+    <aside class="editor-side right">
+      <div class="side-head">
+        <span id="rightTitle">热点属性 / 列表</span>
+        <button class="btn btn-xs" id="deselectBtn" style="display:none;">返回列表</button>
+      </div>
+      <div class="side-scroll" id="rightBody">
+        <!-- Populated dynamically by editor.js -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- Upload Panorama Modal -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>上传 2:1 等距柱状全景图新建场景</h3>
+        <button class="modal-close" id="uploadClose">×</button>
+      </div>
+      <form id="uploadForm">
+        <div class="field">
+          <label class="fl">场景名称</label>
+          <input type="text" id="upSceneTitle" required placeholder="例如：APU 舱 / 左发吊舱">
+        </div>
+        <div class="field">
+          <label class="fl">全景图文件（JPG/PNG/WebP，推荐 2:1 比例）</label>
+          <input type="file" id="upSceneFile" accept="image/jpeg,image/png,image/webp" required>
+        </div>
+        <p style="font-size:12px; color:var(--muted); line-height:1.5;">
+          服务端将自动转换为 6 面立方体并切出 512 / 1024 / 2048 多分辨率瓦片及缩略图，耗时约 3–10 秒。
+        </p>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="uploadCancel">取消</button>
+          <button type="submit" class="btn btn-primary" id="uploadSubmit">开始切片并添加</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script>
+    window.__USER__ = __USER_JSON__;
+    window.__PROJECT_SLUG__ = "__SLUG__";
+  </script>
+  <script src="/static/vendor/marzipano.js"></script>
+  <script src="/static/js/editor.js"></script>
+</body>
+</html>
